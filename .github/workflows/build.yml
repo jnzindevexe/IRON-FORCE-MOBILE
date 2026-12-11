@@ -112,23 +112,13 @@ jobs:
           permissions/vibrate=true
           EOT
 
-      - name: Diagnostico
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "JAVA_HOME=$JAVA_HOME"
-          ls "$ANDROID_HOME"
-          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" "$ANDROID_HOME/cmdline-tools"
-          ls ~/.local/share/godot/export_templates/*/ | head -30
-          cat ~/.config/godot/editor_settings-4.tres
-          ls -l "$HOME/debug.keystore"
-
       - name: Import project
         run: |
           godot --headless --path "$PROJ" --import || true
           godot --headless --path "$PROJ" --import || true
 
-            - name: Export APK
-              run: |
+      - name: Export APK
+        run: |
           mkdir -p build
           godot --headless --path "$PROJ" --export-debug "Android" "$PWD/build/iron_force.apk" > export.log 2>&1 || true
           tail -80 export.log
