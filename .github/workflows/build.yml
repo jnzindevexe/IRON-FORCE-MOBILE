@@ -23,11 +23,12 @@ jobs:
           packages: "platform-tools build-tools;33.0.2 build-tools;34.0.0 platforms;android-33 platforms;android-34 cmake;3.10.2.4988404 ndk;23.2.8568313"
 
       - name: Extract project from zip
-        run: |
-          ZIP=$(ls *.zip | head -1)
+              run: |
+          ZIP=$(find . -name "*.zip" | head -1)
+          echo "Zip encontrado: $ZIP"
           unzip -q "$ZIP" -d project_src
           PROJ=$(dirname "$(find project_src -name project.godot | head -1)")
-          echo "PROJ=$PWD/$PROJ" >> $GITHUB_ENV
+          echo "PROJ=$(realpath "$PROJ")" >> $GITHUB_ENV
 
       - name: Install Godot + templates
         run: |
