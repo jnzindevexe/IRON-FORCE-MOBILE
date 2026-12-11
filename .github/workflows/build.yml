@@ -23,7 +23,7 @@ jobs:
           packages: "platform-tools build-tools;33.0.2 build-tools;34.0.0 platforms;android-33 platforms;android-34 cmake;3.10.2.4988404 ndk;23.2.8568313"
 
       - name: Extract project from zip
-              run: |
+        run: |
           ZIP=$(find . -name "*.zip" | head -1)
           echo "Zip encontrado: $ZIP"
           unzip -q "$ZIP" -d project_src
