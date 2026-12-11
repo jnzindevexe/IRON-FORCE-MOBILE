@@ -127,11 +127,13 @@ jobs:
           godot --headless --path "$PROJ" --import || true
           godot --headless --path "$PROJ" --import || true
 
-      - name: Export APK
-        run: |
+            - name: Export APK
+              run: |
           mkdir -p build
-          godot --headless --verbose --path "$PROJ" --export-debug "Android" "$PWD/build/iron_force.apk" 2>&1 | grep -v "^Editor\|^Registered" | tail -60
+          godot --headless --path "$PROJ" --export-debug "Android" "$PWD/build/iron_force.apk" > export.log 2>&1 || true
+          tail -80 export.log
           ls -lh build
+          test -f build/iron_force.apk
 
       - uses: actions/upload-artifact@v4
         with:
