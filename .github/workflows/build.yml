@@ -108,8 +108,10 @@ jobs:
           permissions/vibrate=true
           EOT
 
-      - name: Import project
-        run: |
+            - name: Import project
+              run: |
+          sed -i '/import_etc2_astc/d' "$PROJ/project.godot"
+          sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' "$PROJ/project.godot"
           godot --headless --path "$PROJ" --import || true
           godot --headless --path "$PROJ" --import || true
 
