@@ -25,21 +25,28 @@ jobs:
 
       - name: Setup Godot for Android
         run: |
-          mkdir -v -p ~/.local/share/godot/export_templates/
-          mkdir -v -p ~/.config/godot/
+          echo "HOME=$HOME"
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-          echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> ~/.config/godot/editor_settings-4.tres
-          echo 'export/android/debug_keystore = "/root/debug.keystore"' >> ~/.config/godot/editor_settings-4.tres
-          echo 'export/android/debug_keystore_user = "androiddebugkey"' >> ~/.config/godot/editor_settings-4.tres
-          echo 'export/android/debug_keystore_pass = "android"' >> ~/.config/godot/editor_settings-4.tres
-          echo 'export/android/force_system_user = false' >> ~/.config/godot/editor_settings-4.tres
-          echo 'export/android/timestamping_authority_url = ""' >> ~/.config/godot/editor_settings-4.tres
-          echo 'export/android/shutdown_adb_on_exit = true' >> ~/.config/godot/editor_settings-4.tres
+          JAVA_DIR=$(dirname $(dirname $(readlink -f $(which javac))))
+          echo "JAVA_DIR=$JAVA_DIR"
+          rm -f $HOME/debug.keystore
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore $HOME/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          cat > ~/.config/godot/editor_settings-4.tres << EOT
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/java_sdk_path = "$JAVA_DIR"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/force_system_user = false
+          export/android/shutdown_adb_on_exit = true
+          EOT
           echo "=== editor settings ==="
           cat ~/.config/godot/editor_settings-4.tres
-          echo "=== templates ==="
-          ls ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable | head -30
-          echo "=== sdk ==="
+          ls -l $HOME/debug.keystore
           ls /usr/lib/android-sdk /usr/lib/android-sdk/build-tools || true
 
       - name: Create export preset
@@ -100,7 +107,6 @@ jobs:
           permissions/internet=true
           permissions/vibrate=true
           EOT
-          sed -i 's/^          //' "$PROJ/export_presets.cfg"
 
       - name: Import project
         run: |
