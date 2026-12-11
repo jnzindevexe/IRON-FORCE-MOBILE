@@ -44,10 +44,7 @@ jobs:
           export/android/force_system_user = false
           export/android/shutdown_adb_on_exit = true
           EOT
-          echo "=== editor settings ==="
           cat ~/.config/godot/editor_settings-4.tres
-          ls -l $HOME/debug.keystore
-          ls /usr/lib/android-sdk /usr/lib/android-sdk/build-tools || true
 
       - name: Create export preset
         run: |
@@ -108,10 +105,14 @@ jobs:
           permissions/vibrate=true
           EOT
 
-            - name: Import project
-              run: |
+      - name: Enable ETC2/ASTC
+        run: |
           sed -i '/import_etc2_astc/d' "$PROJ/project.godot"
           sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' "$PROJ/project.godot"
+          grep -n "etc2" "$PROJ/project.godot"
+
+      - name: Import project
+        run: |
           godot --headless --path "$PROJ" --import || true
           godot --headless --path "$PROJ" --import || true
 
