@@ -41,7 +41,7 @@ jobs:
           unzip -q templates.tpz
           mv templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
 
-      - name: Keystore + editor settings
+      - name: Keystore + editor settings + preset
         run: |
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore "$HOME/debug.keystore" -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
           mkdir -p ~/.config/godot
@@ -55,6 +55,72 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOT
+          cat > "$PROJ/export_presets.cfg" << EOT
+          [preset.0]
+
+          name="Android"
+          platform="Android"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path=""
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+
+          [preset.0.options]
+
+          custom_template/debug=""
+          custom_template/release=""
+          gradle_build/use_gradle_build=false
+          gradle_build/export_format=0
+          gradle_build/min_sdk=""
+          gradle_build/target_sdk=""
+          architectures/armeabi-v7a=false
+          architectures/arm64-v8a=true
+          architectures/x86=false
+          architectures/x86_64=false
+          keystore/debug="$HOME/debug.keystore"
+          keystore/debug_user="androiddebugkey"
+          keystore/debug_password="android"
+          keystore/release=""
+          keystore/release_user=""
+          keystore/release_password=""
+          version/code=1
+          version/name="1.0"
+          package/unique_name="com.ironforce.game"
+          package/name="Iron Force"
+          package/signed=true
+          package/app_category=2
+          package/retain_data_on_uninstall=false
+          package/exclude_from_recents=false
+          graphics/opengl_debug=false
+          xr_features/xr_mode=0
+          screen/immersive_mode=true
+          screen/support_small=true
+          screen/support_normal=true
+          screen/support_large=true
+          screen/support_xlarge=true
+          user_data_backup/allow=false
+          command_line/extra_args=""
+          apk_expansion/enable=false
+          permissions/internet=true
+          permissions/vibrate=true
+          EOT
+
+      - name: Diagnostico
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+          ls "$ANDROID_HOME"
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" "$ANDROID_HOME/cmdline-tools"
+          ls ~/.local/share/godot/export_templates/*/ | head -30
+          cat ~/.config/godot/editor_settings-4.tres
+          ls -l "$HOME/debug.keystore"
 
       - name: Import project
         run: |
@@ -64,7 +130,7 @@ jobs:
       - name: Export APK
         run: |
           mkdir -p build
-          godot --headless --path "$PROJ" --export-debug "Android" "$PWD/build/iron_force.apk"
+          godot --headless --verbose --path "$PROJ" --export-debug "Android" "$PWD/build/iron_force.apk" 2>&1 | grep -v "^Editor\|^Registered" | tail -60
           ls -lh build
 
       - uses: actions/upload-artifact@v4
